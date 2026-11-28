@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <meta name="robots" content="noindex, noarchive">
   <title>Xingji Yang — Staff Machine Learning Engineer</title>
   <meta name="description" content="Xingji Yang — Staff Machine Learning Engineer in the San Francisco Bay Area specializing in large-scale search, recommendation, advertising, and LLM/RAG AI search systems.">
   <style>
-    :root {
+    :root, [data-theme="light"] {
+      color-scheme: light;
       --bg: #fafafa;
       --surface: #ffffff;
       --text: #18181b;
@@ -19,7 +21,8 @@
       --tag-bg: #f4f4f5;
     }
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
         --bg: #0f1115;
         --surface: #161920;
         --text: #f4f4f5;
@@ -30,6 +33,18 @@
         --accent-hover: #93c5fd;
         --tag-bg: #1f2430;
       }
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f1115;
+      --surface: #161920;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --subtle: #71717a;
+      --border: #27272a;
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --tag-bg: #1f2430;
     }
     * { box-sizing: border-box; }
     body {
@@ -50,6 +65,26 @@
       padding-bottom: 28px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 36px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .theme-toggle {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .theme-toggle:hover {
+      color: var(--text);
+      background: var(--tag-bg);
     }
     h1 {
       font-size: 2rem;
@@ -163,7 +198,10 @@
 <body>
   <main>
     <header>
-      <h1>Xingji Yang</h1>
+      <div class="header-top">
+        <h1>Xingji Yang</h1>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme"></button>
+      </div>
       <p class="subtitle">Staff Machine Learning Engineer · San Francisco Bay Area, CA</p>
       <p class="domains">Large-Scale Search &amp; Recommendation · LLM / RAG AI Search Agents · Privacy-Compliant AI Systems</p>
       <nav class="links" aria-label="Contact and profiles">
@@ -259,6 +297,35 @@
         a.textContent = addr;
         el.replaceWith(a);
       });
+
+      var root = document.documentElement;
+      var btn = document.getElementById("theme-toggle");
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      function effectiveTheme() {
+        return root.getAttribute("data-theme") || (mq.matches ? "dark" : "light");
+      }
+      function syncButton() {
+        if (!btn) return;
+        var dark = effectiveTheme() === "dark";
+        btn.textContent = dark ? "☀ Light" : "☾ Dark";
+      }
+      syncButton();
+      if (mq.addEventListener) {
+        mq.addEventListener("change", function () {
+          if (!root.hasAttribute("data-theme")) syncButton();
+        });
+      }
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var next = effectiveTheme() === "dark" ? "light" : "dark";
+          if ((next === "dark" && mq.matches) || (next === "light" && !mq.matches)) {
+            root.removeAttribute("data-theme");
+          } else {
+            root.setAttribute("data-theme", next);
+          }
+          syncButton();
+        });
+      }
     })();
   </script>
 </body>
